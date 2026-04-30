@@ -8,7 +8,7 @@ const authenticateJWT = require('../middleware');
 // יצירת תקציב חדש (מוגן)
 router.post('/', authenticateJWT, createBudget);
 
-// שליפת תקציב עבור משתמש/חודש/קטגוריה (מוגן)
-router.get('/:userId/:categoryId/:month/:year', authenticateJWT, getBudget);
+// מעכשיו מעבירים את שם הקטגוריה במקום ה-ID ב-URL
+router.get('/:userId/:category/:month/:year', authenticateJWT, getBudget);
 
 module.exports = router;

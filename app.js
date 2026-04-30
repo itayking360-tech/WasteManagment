@@ -35,8 +35,7 @@ const UserRouter = require('./api/routes/UserRouter');
 app.use("/user",UserRouter);
 const ExpenseRouter = require('./api/routes/ExpenseRoutes');
 app.use("/expense",ExpenseRouter);
-const CategoryRouter = require('./api/routes/CategoryRoutes');
-app.use("/category",CategoryRouter);
+
 const BudgetRouter = require('./api/routes/BudgetRoutes');
 app.use("/budget",BudgetRouter);
 module.exports = app;
