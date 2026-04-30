@@ -3,10 +3,10 @@ const mongoose = require('mongoose');
 
 const UserSchema = new mongoose.Schema(
     {
-        firebaseUid: { type: String, required: true, unique: true }, // או סיסמה רגילה
-        name: { type: String, required: true },
+        firebaseUid: { type: String, required: true, unique: true },
+        name: { type: String, required: false },
         email: { type: String },
-        imageUrl: { type: String } // אופציונלי
+        imageUrl: { type: String }
     },
     { timestamps: true }
 );
