@@ -1,38 +1,44 @@
 const Expense = require('../models/ExpenseModel');
+const User = require('../models/UserModel'); // חייבים לייבא את מודל המשתמש
 
 module.exports = {
-
-    // יצירת הוצאה חדשה
     createExpense: async (req, res) => {
         try {
-            // מקבלים category כמחרוזת מה-body
+            // ה-userId שמגיע מהאפליקציה הוא בעצם ה-firebaseUid
             const { userId, category, amount, description, date } = req.body;
-            const expense = await Expense.create({ userId, category, amount, description, date });
+
+            // 1. מוצאים את המשתמש במונגו לפי ה-UID של פיירבייס
+            const user = await User.findOne({ firebaseUid: userId });
+            if (!user) {
+                return res.status(404).json({ error: 'User not found in database' });
+            }
+
+            // 2. משתמשים ב-_id האמיתי של מונגו ליצירת ההוצאה
+            const expense = await Expense.create({ 
+                userId: user._id, // כאן נכנס ה-ObjectId
+                category, 
+                amount, 
+                description, 
+                date 
+            });
+
             res.json(expense);
         } catch (err) {
             res.status(500).json({ error: err.message });
         }
     },
 
-    // שליפת כל ההוצאות של משתמש
     getExpensesByUser: async (req, res) => {
         try {
-            const { userId } = req.params;
-            // אין יותר populate('categoryId') - הקטגוריה כבר נמצאת כאן כמחרוזת
-            const expenses = await Expense.find({ userId });
-            res.json(expenses);
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    },
+            const { userId } = req.params; // שוב, זה ה-firebaseUid
 
-    // שליפת הוצאה ספציפית לפי id
-    getExpenseById: async (req, res) => {
-        try {
-            const { expenseId } = req.params;
-            const expense = await Expense.findById(expenseId);
-            if (!expense) return res.status(404).json({ error: 'Expense not found' });
-            res.json(expense);
+            // מוצאים את המשתמש כדי לקבל את ה-_id שלו
+            const user = await User.findOne({ firebaseUid: userId });
+            if (!user) return res.status(404).json({ error: 'User not found' });
+
+            // מחפשים הוצאות לפי ה-ObjectId
+            const expenses = await Expense.find({ userId: user._id });
+            res.json(expenses);
         } catch (err) {
             res.status(500).json({ error: err.message });
         }
